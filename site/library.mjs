@@ -60,7 +60,34 @@ function openActions(pkg, release, apps, selected) {
     action('Open in ' + apps[app].name, 'primary', installLink(apps[app].scheme, pkg.id, release.version)));
 }
 
-function showDetails(pkg, apps, selected) {
+function downloadAction(release) {
+  const label = 'Download ' + release.name + ' ' + release.version;
+  const link = action('', 'secondary icon-button', release.url);
+  link.setAttribute('aria-label', label);
+  link.title = label;
+  const icon = node('img');
+  icon.src = 'download.svg';
+  icon.alt = '';
+  link.append(icon);
+  return link;
+}
+
+function dependencyList(release, names) {
+  if (!release.dependencies?.length) return [];
+  const section = node('div', 'dependencies');
+  const list = node('ul');
+  list.setAttribute('role', 'list');
+  for (const { id, range, optional } of release.dependencies) {
+    const row = node('li');
+    row.append(node('span', 'dependency-name', names.get(id) ?? id), node('code', 'dependency-range', range));
+    if (optional) row.append(node('span', 'dependency-optional', 'Optional'));
+    list.append(row);
+  }
+  section.append(node('h3', '', 'Dependencies'), list);
+  return [section];
+}
+
+function showDetails(pkg, apps, selected, names) {
   const dialog = document.querySelector('#details');
   const body = document.querySelector('#detail-body');
   const title = document.querySelector('#detail-title');
@@ -82,10 +109,10 @@ function showDetails(pkg, apps, selected) {
     const actions = node('div', 'actions');
     actions.append(
       ...openActions(pkg, release, apps, selected),
-      action('Download ' + release.version, 'secondary', release.url),
-      action('GitHub repository', 'secondary', pkg.repository)
+      action('GitHub repository', 'secondary', pkg.repository),
+      downloadAction(release)
     );
-    content.replaceChildren(node('p', 'summary', release.summary), actions);
+    content.replaceChildren(node('p', 'summary', release.summary), ...dependencyList(release, names), actions);
     if (screenshots.childElementCount) content.append(screenshots);
   }
   version.addEventListener('change', renderRelease);
@@ -94,7 +121,7 @@ function showDetails(pkg, apps, selected) {
   dialog.showModal();
 }
 
-function card(pkg, apps, selected) {
+function card(pkg, apps, selected, names) {
   const release = pkg.latest;
   const article = node('article', 'card');
   const cover = node('div', 'cover');
@@ -111,11 +138,11 @@ function card(pkg, apps, selected) {
   for (const tag of release.tags) labels.append(node('li', '', tag));
   const more = action('Versions', 'secondary');
   more.setAttribute('aria-label', 'Versions of ' + release.name);
-  more.addEventListener('click', () => showDetails(pkg, apps, selected));
+  more.addEventListener('click', () => showDetails(pkg, apps, selected, names));
   const actions = node('div', 'actions');
-  actions.append(...openActions(pkg, release, apps, selected), action('Download', 'secondary', release.url), more);
+  actions.append(...openActions(pkg, release, apps, selected), more, downloadAction(release));
   copy.append(heading, node('p', 'byline', release.author + ' · ' + release.version), labels,
-    node('p', 'summary', release.summary), actions);
+    node('p', 'summary', release.summary), ...dependencyList(release, names), actions);
   article.append(cover, copy);
   return article;
 }
@@ -137,6 +164,7 @@ async function mount() {
       pkg.latest = pkg.releases.find(release => !release.version.split('+')[0].includes('-')) ?? pkg.releases[0];
     }
     packages.sort((a, b) => a.latest.name.localeCompare(b.latest.name));
+    const names = new Map(packages.map(pkg => [pkg.id, pkg.latest.name]));
     const params = new URLSearchParams(location.search);
     app.value = Object.hasOwn(apps, params.get('app')) ? params.get('app') : '';
     search.value = params.get('q') ?? '';
@@ -151,7 +179,7 @@ async function mount() {
     const stale = Date.now() / 1000 >= expiresAt;
     function render() {
       const visible = packages.filter(pkg => matches(pkg, app.value, tag.value, search.value));
-      grid.replaceChildren(...visible.map(pkg => card(pkg, apps, app.value)));
+      grid.replaceChildren(...visible.map(pkg => card(pkg, apps, app.value, names)));
       const total = visible.length;
       count.textContent = (total ? total + (total === 1 ? ' extension' : ' extensions') : 'No matching extensions') +
         (stale ? ' · Catalog is out of date' : '');

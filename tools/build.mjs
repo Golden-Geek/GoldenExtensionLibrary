@@ -87,6 +87,7 @@ export async function build() {
 				author: presentation?.author ?? entry.publisher,
 				summary: presentation?.summary ?? manifest.description ?? '',
 				tags: presentation?.tags ?? [],
+				dependencies: (manifest.dependencies ?? []).map(({ id, range, optional }) => ({ id, range, optional })),
 				icon: media.find(item => item.icon)?.name,
 				screenshots: media.filter(item => !item.icon).map(({ name, caption }) => ({ name, caption }))
 			});
