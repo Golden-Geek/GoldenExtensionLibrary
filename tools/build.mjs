@@ -86,6 +86,8 @@ export async function build() {
 				name: manifest.name,
 				author: presentation?.author ?? entry.publisher,
 				summary: presentation?.summary ?? manifest.description ?? '',
+				description: manifest.description ?? '',
+				website: presentation?.website,
 				tags: presentation?.tags ?? [],
 				dependencies: (manifest.dependencies ?? []).map(({ id, range, optional }) => ({ id, range, optional })),
 				icon: media.find(item => item.icon)?.name,

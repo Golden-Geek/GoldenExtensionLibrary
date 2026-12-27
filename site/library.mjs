@@ -87,6 +87,24 @@ function dependencyList(release, names) {
   return [section];
 }
 
+function releaseFacts(pkg, release, apps) {
+  const facts = node('dl', 'release-facts');
+  const size = release.size >= 1024 * 1024
+    ? (release.size / (1024 * 1024)).toFixed(1) + ' MiB'
+    : (release.size / 1024).toFixed(1) + ' KiB';
+  for (const [label, value] of [
+    ['Author', release.author],
+    ['Applications', pkg.apps.map(app => apps[app].name).join(', ')],
+    ['Package ID', pkg.id],
+    ['Download size', size]
+  ]) {
+    const item = node('div');
+    item.append(node('dt', '', label), node('dd', '', value));
+    facts.append(item);
+  }
+  return facts;
+}
+
 function showDetails(pkg, apps, selected, names) {
   const dialog = document.querySelector('#details');
   const body = document.querySelector('#detail-body');
@@ -112,7 +130,15 @@ function showDetails(pkg, apps, selected, names) {
       action('GitHub repository', 'secondary', pkg.repository),
       downloadAction(release)
     );
-    content.replaceChildren(node('p', 'summary', release.summary), ...dependencyList(release, names), actions);
+    if (release.website && release.website !== pkg.repository) {
+      actions.insertBefore(action('Project website', 'secondary', release.website), actions.lastElementChild);
+    }
+    const digest = node('details', 'archive-digest');
+    digest.append(node('summary', '', 'SHA-256 checksum'), node('code', '', release.sha256));
+    content.replaceChildren(
+      node('p', 'summary', release.description || release.summary),
+      releaseFacts(pkg, release, apps), ...dependencyList(release, names), actions, digest
+    );
     if (screenshots.childElementCount) content.append(screenshots);
   }
   version.addEventListener('change', renderRelease);
@@ -132,7 +158,14 @@ function card(pkg, apps, selected, names) {
   const copy = node('div', 'copy');
   const heading = node('div', 'card-heading');
   if (release.icon && screenshot) heading.append(image('media/' + release.icon, '', 'card-icon'));
-  heading.append(node('h2', '', release.name));
+  const title = node('h2');
+  const open = node('button', 'card-open', release.name);
+  open.type = 'button';
+  open.setAttribute('aria-haspopup', 'dialog');
+  open.setAttribute('aria-controls', 'details');
+  open.addEventListener('click', () => showDetails(pkg, apps, selected, names));
+  title.append(open);
+  heading.append(title);
   const labels = node('ul', 'labels');
   for (const app of pkg.apps) labels.append(node('li', 'app-label', apps[app].name));
   for (const tag of release.tags) labels.append(node('li', '', tag));
