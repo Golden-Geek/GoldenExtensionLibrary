@@ -17,8 +17,6 @@ body:
       label: Release tag
       description: Give the exact GitHub release containing the prebuilt .golden-extension archive.
       placeholder: v1.2.0
-    validations:
-      required: true
   - type: checkboxes
     id: apps
     attributes:
@@ -32,5 +30,3 @@ body:
     attributes:
       label: Compatibility and distribution
       description: Link the project license and list the app builds and platforms you tested.
-    validations:
-      required: true

@@ -15,7 +15,8 @@ export function cardMedia(archive, manifest) {
 		...(manifest.presentation?.icon ? [[manifest.presentation.icon, '']] : []),
 		...(manifest.presentation?.screenshots ?? []).map(({ path, caption }) => [path, caption])
 	]);
-	const media = [];
+	const orderedPaths = [...images.keys()];
+	const media = new Map();
 	for (let cursor = 0; images.size && cursor + 30 <= archive.length;) {
 		if (archive.readUInt32LE(cursor) !== 0x04034b50) break;
 		assert.equal(archive.readUInt16LE(cursor + 8), 0);
@@ -34,9 +35,9 @@ export function cardMedia(archive, manifest) {
 		const data = archive.subarray(start, cursor);
 		const digest = createHash('sha256').update(data).digest('hex');
 		assert.equal(manifest.files.find(file => file.path === path)?.sha256, digest);
-		media.push({ name: digest + '.' + extension, data, caption, icon: path === manifest.presentation.icon });
+		media.set(path, { name: digest + '.' + extension, data, caption, icon: path === manifest.presentation.icon });
 	}
-	return media;
+	return orderedPaths.flatMap(path => media.has(path) ? [media.get(path)] : []);
 }
 
 export async function build() {
