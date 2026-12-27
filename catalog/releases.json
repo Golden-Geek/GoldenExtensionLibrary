@@ -1,7 +1,7 @@
 {
-    "sequence":  3,
-    "publishedAt":  "2026-12-27T15:45:05.000Z",
-    "expiresAt":  "2027-06-25T15:45:05.000Z",
+    "sequence":  4,
+    "publishedAt":  "2026-12-27T16:55:42.000Z",
+    "expiresAt":  "2027-06-25T16:55:42.000Z",
     "packages":  [
                      {
                          "id":  "studio.point-cloud",
@@ -12,6 +12,12 @@
                                               "version":  "0.4.0",
                                               "asset":  "PointCloud-0.4.0.golden-extension",
                                               "sha256":  "e937ae8f03e468d574615b4680b6ef1b9a54c37f98c9cfc5e131c6bf7383f4b2",
+                                              "withdrawn":  false
+                                          },
+                                          {
+                                              "version":  "0.4.1",
+                                              "asset":  "PointCloud-0.4.1.golden-extension",
+                                              "sha256":  "61dd8bd0b1c1653ffbf8b5ec9c42c6de32dd5d4c0d147a8ab6a379465788eb87",
                                               "withdrawn":  false
                                           }
                                       ],
