@@ -1,5 +1,5 @@
-export function installLink(scheme, repository, version) {
-  const query = new URLSearchParams({ repository, version });
+export function installLink(scheme, packageId, version) {
+  const query = new URLSearchParams({ package: packageId, version });
   return scheme + '://extensions/install?' + query;
 }
 
@@ -57,7 +57,7 @@ function image(source, caption, className = '') {
 
 function openActions(pkg, release, apps, selected) {
   return pkg.apps.filter(app => apps[app].scheme && (!selected || app === selected)).map(app =>
-    action('Open in ' + apps[app].name, 'primary', installLink(apps[app].scheme, pkg.repository, release.version)));
+    action('Open in ' + apps[app].name, 'primary', installLink(apps[app].scheme, pkg.id, release.version)));
 }
 
 function showDetails(pkg, apps, selected) {

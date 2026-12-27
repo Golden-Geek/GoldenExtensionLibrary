@@ -22,7 +22,7 @@ GitHub Issues is the review queue. Maintainers can choose **Watch → Custom →
 
 Each participating host configures the shared [signed catalog endpoint](https://golden-geek.github.io/GoldenExtensionLibrary/catalog/v1.json), the pinned public keys, and an embedded seed. A catalog entry needs both the app declaration and the host capabilities to be shown. Installation runs through the desktop's ordinary package and permission review.
 
-Apps can register a custom URI scheme in `catalog/apps.json` after the corresponding installer supports it. The web action follows `<scheme>://extensions/install?repository=<encoded GitHub URL>&version=<encoded version>`. The desktop treats the URI as an untrusted request. It opens a prefilled repository install form.
+Apps can register a custom URI scheme in `catalog/apps.json` after the corresponding installer supports it. The web action follows `<scheme>://extensions/install?package=<encoded catalog package ID>&version=<encoded version>`. The app looks up the exact GitHub release and asset in its verified catalog and opens the installation review.
 
 ## Key custody
 
