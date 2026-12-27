@@ -1,0 +1,36 @@
+name: Propose an extension
+description: Submit a public GitHub extension for library review.
+title: "Extension proposal for "
+labels: ["extension proposal"]
+body:
+  - type: input
+    id: repository
+    attributes:
+      label: GitHub repository
+      description: Link to the public repository containing the extension source and releases.
+      placeholder: https://github.com/owner/repository
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Release tag
+      description: Give the exact GitHub release containing the prebuilt .golden-extension archive.
+      placeholder: v1.2.0
+    validations:
+      required: true
+  - type: checkboxes
+    id: apps
+    attributes:
+      label: Compatible applications
+      description: Select each Golden app on which you tested the proposed version.
+      options:
+        - label: MapGyver
+        - label: Chataigne
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Compatibility and distribution
+      description: Link the project license and list the app builds and platforms you tested.
+    validations:
+      required: true
